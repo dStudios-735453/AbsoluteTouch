@@ -203,9 +203,8 @@ and regenerate on macOS.
 - [x] M3: iPad app, Wi-Fi end-to-end, hover (validated on iPad Air M4 with
       Apple Pencil USB-C)
 - [x] M4: USB via `usbmuxd`, six-character pairing codes, reconnect on both
-      ends (validated on iPad Air M4 with Apple Pencil USB-C; the two-iPad
-      selection, cable-pull release, listener-bind failure, and screen-awake
-      checks are still open in `docs/testing.md`)
+      ends (validated on iPad Air M4 with Apple Pencil USB-C; selecting between
+      two attached iPads is still open in `docs/testing.md`)
 - [ ] M5: Windows backends (beta)
 - [ ] M6: macOS backend, TestFlight, releases
 

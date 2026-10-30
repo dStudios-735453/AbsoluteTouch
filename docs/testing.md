@@ -527,40 +527,44 @@ backend, transport, iPad model, and Pencil model to the result.
       an ambiguous fragment is rejected.
 - [ ] `run --transport usb` without the app running reports the refused port,
       names the port, and keeps retrying instead of exiting.
-- [ ] The app reports a listener that cannot bind (for example a port already in
-      use) instead of sitting on "Waiting for USB" forever.
-- [ ] The iPad screen stays awake while a session is open, and auto-lock returns
-      to normal after stopping or after a failure.
+- [x] The app reports a listener that cannot bind (for example a port already in
+      use) instead of sitting on "Waiting for USB" forever. Taking the USB port
+      with `lockdownd` produces a `Bind: address already in use` card.
+- [x] The iPad screen stays awake while a session is open.
+- [x] Auto-lock returns to normal after stopping a session or after a failure.
 - [x] With the app streaming and the code matching, the desktop prints
       `connecting to SERIAL over usb` and accepts the session.
 - [x] The 40-byte stream survives Pencil bursts and pause/resume; `replay` of a
       recorded USB trace matches the live summary with `--speed 1`.
 - [x] `input latency` stays under one frame above the floor and is lower than
       the Wi-Fi baseline on the same machine.
-- [ ] Unplugging the cable mid-stroke releases input and the same run reconnects
-      when the cable is restored.
+- [x] Unplugging the cable mid-stroke releases input without a stuck contact.
+- [x] The same `run` reconnects when the cable is restored mid-stroke.
 - [x] Restarting the desktop `run` command while the app stays on the canvas
       reconnects in the same app session: the HUD returns to Streaming and the
       new desktop run prints one accepted session.
 - [x] A trace recorded over USB replays identically through the mock backend.
 
+A three-hour osu! session over USB on the reference iPad ran without a dropped
+session or a stuck contact (reported 2026-10-30).
+
 ### Drawing area
 
-- [ ] The drawing area page opens only from the home screen, not during a
+- [x] The drawing area page opens only from the home screen, not during a
       session.
-- [ ] The aspect lock is on at 16:9 on a fresh install, and the rectangle keeps
+- [x] The aspect lock is on at 16:9 on a fresh install, and the rectangle keeps
       that shape when the size or ratio changes.
-- [ ] The rectangle keeps its ratio and position after rotation and Split View.
-- [ ] A contact that starts outside the rectangle is ignored; a stroke that
+- [x] The rectangle keeps its ratio and position after rotation and Split View.
+- [x] A contact that starts outside the rectangle is ignored; a stroke that
       leaves it lifts the desktop cursor and resumes when it comes back in.
-- [ ] The desktop cursor reaches all four corners while drawing at the corners
+- [x] The desktop cursor reaches all four corners while drawing at the corners
       of a small area.
-- [ ] **Reset to full screen** fills the canvas and releases the lock.
-- [ ] The configured area survives stopping the session and relaunching the app.
+- [x] **Reset to full screen** fills the canvas and releases the lock.
+- [x] The configured area survives stopping the session and relaunching the app.
 
 ### Language
 
-- [ ] The app follows the device language, and a language without a table falls
+- [x] The app follows the device language, and a language without a table falls
       back to English.
 
 ### Position and contact
@@ -602,13 +606,14 @@ backend, transport, iPad model, and Pencil model to the result.
 - **Linux** is the reference platform. It is supported after the M2 manual
   checklist passes on real hardware.
 - **The iPad app** passed the M3 Wi-Fi checklist and the M4 USB checklist on the
-  reference iPad Air (M4) and Pencil (USB-C); it is still beta overall because
+  reference iPad Air (M4) and Pencil (USB-C); the drawing area and language
+  checklists also pass on that device. It is still beta overall because
   rotation, multitasking, and other iPad sizes have not been exercised.
 - **USB** was validated on the reference hardware: the stream survives Pencil
-  bursts, sessions reconnect on both ends, and a recorded trace replays
-  identically. The USB items still unchecked above (two attached iPads, a
-  cable pull mid-stroke, the listener-bind failure card, the idle timer) are the
-  remaining hardware checks.
+  bursts, sessions reconnect on both ends, a cable pull releases input and
+  reconnects on the same `run`, a taken port fails with a visible error,
+  auto-lock returns after stopping, and a recorded trace replays identically.
+  Selecting between two attached iPads is the remaining hardware check.
 - **Windows** and **macOS** are beta until their manual checklists pass on real
   hardware. A green compile job is not support.
 - **TestFlight** builds are beta by definition; they do not imply App Store
