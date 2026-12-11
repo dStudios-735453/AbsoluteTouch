@@ -22,18 +22,15 @@ Windows/macOS injection is not implemented.
 3. `docs/testing.md`
 4. `docs/decisions/`
 
+Global rules (git, secrets, testing, docs, skills) live in
+`~/.config/opencode/AGENTS.md`; this file only adds project-specific rules.
+
 ## Git policy (non-negotiable)
 
-- **Never push.** Not to `origin`, not to a fork, not to a tag, except with explicit permission, each push needing a new permission.
-- **Never commit without explicit approval.** Wait for the user to say
-  "commit" or "make a commit" for the specific change.
-- Never amend, rebase, force-push, create a tag, or open a pull request without
-  explicit approval.
-- Before asking for commit approval, show `git status --short` and
-  `git diff --stat`.
-- The repository is public. Never add secrets, API keys, `.p8` files,
-  provisioning profiles, pairing tokens, private IP addresses, or personal
-  information. Use placeholders in docs and CI examples.
+Global rules apply. Project-specific: this repository is public. Never add
+secrets, API keys, `.p8` files, provisioning profiles, pairing tokens, private
+IP addresses, or personal information — use placeholders in docs and CI
+examples.
 
 ## Locked decisions
 
@@ -145,9 +142,9 @@ Linux ARM64 and both Windows targets. `release.yml` stays manual.
 
 ## Testing rules
 
-- Every behavior gets a test. Protocol changes get a golden vector.
-- Run `make check` before asking for review. CI repeats every check with
-  `--strict`, so locally green must mean strict-green.
+- Protocol changes get a golden vector.
+- Run `make check` before asking for review; CI repeats it with `--strict`, so
+  locally green must mean strict-green.
 - Keep OS-specific code inside `desktop/src/inject/`; the rest must be testable
   without `/dev/uinput`, Windows, or macOS.
 - Use `MockInjector` for end-to-end tests.
