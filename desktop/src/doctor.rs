@@ -10,7 +10,10 @@ pub fn report() {
     #[cfg(target_os = "linux")]
     report_linux();
 
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(target_os = "windows")]
+    report_windows();
+
+    #[cfg(not(any(target_os = "linux", target_os = "windows")))]
     println!("backend: not implemented for this platform in this build");
 }
 
@@ -23,11 +26,18 @@ fn report_linux() {
     report_usbmuxd();
 }
 
+#[cfg(target_os = "windows")]
+fn report_windows() {
+    println!("backend: SendInput absolute pointer (available)");
+    println!("pen mode: not implemented yet; device = \"pointer\" is the only mode");
+    report_usbmuxd();
+}
+
 /// Probe the daemon instead of trusting that the socket file exists.
 ///
 /// A stale socket from a stopped daemon looks identical to a working one on
 /// disk, so the check connects and asks for the device list.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "windows"))]
 fn report_usbmuxd() {
     use crate::transport::usbmux::Daemon;
 

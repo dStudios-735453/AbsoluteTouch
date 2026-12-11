@@ -508,8 +508,8 @@ fn connect_socket(path: &Path) -> io::Result<Stream> {
 fn connect_socket(_path: &Path) -> io::Result<Stream> {
     Err(io::Error::new(
         io::ErrorKind::Unsupported,
-        "the usbmuxd client is implemented for Unix only; this platform \
-         needs the TCP transport to 127.0.0.1:27015",
+        "USB sessions need the usbmuxd client, which is implemented for Unix \
+         only; use Wi-Fi on this platform",
     ))
 }
 

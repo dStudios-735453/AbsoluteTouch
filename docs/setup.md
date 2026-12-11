@@ -3,9 +3,9 @@
 This guide covers building the desktop CLI, building the iPad app, and
 preparing Linux for tablet injection. The desktop Wi-Fi session, trace replay,
 the Linux `uinput` backend, the iPad sender, and the USB transport through
-`usbmuxd` exist today (M1–M4). The Windows/macOS backends (M5, M6) are planned,
-and both the Wi-Fi and USB paths have been validated on a real iPad Air (M4)
-with an Apple Pencil (USB-C).
+`usbmuxd` exist today (M1–M4). The Windows pointer backend is beta (M5); macOS
+is planned (M6). Both the Wi-Fi and USB paths have been validated on a real iPad
+Air (M4) with an Apple Pencil (USB-C).
 
 ## Requirements
 
@@ -373,6 +373,44 @@ in the local network permission prompt: the port is then not bound at all and
 Keep the app in the foreground; it holds the screen awake for the duration of a
 session, but a locked iPad suspends it and closes the listener.
 
+### Windows
+
+The Windows pointer backend is beta and has no USB client of its own yet, so
+test it over Wi-Fi:
+
+1. Put a Windows binary in the guest: build one with
+   `cargo xwin build --release --target x86_64-pc-windows-msvc`, or copy a
+   release artifact.
+2. `absolutetouch.exe token --reset` prints the six-character code and writes
+   `%APPDATA%\absolutetouch\config.toml`.
+3. `absolutetouch.exe doctor` reports the `SendInput` backend.
+4. `absolutetouch.exe run` listens on UDP 37689; allow it through Windows
+   Firewall for private networks.
+5. On the iPad, choose Wi-Fi and the guest's IPv4 address from `ipconfig`.
+
+A virtual machine adds a hop: the iPad must be able to reach the guest address.
+NAT adapters usually drop inbound traffic, so use a bridged adapter, a
+host-network mode, or forward UDP 37689 into the guest. `device = "tablet"` is
+rejected on Windows until synthetic pen support lands.
+
+Do not judge the backend by the pointer drawn in the RDP window. FreeRDP and
+similar clients render their own cursor and resync it only from their local
+mouse events, so an injected absolute move can leave the visible pointer
+standing still while the guest cursor moves correctly. Verify with the guest's
+own cursor position instead:
+
+```powershell
+Add-Type -AssemblyName System.Windows.Forms
+1..40 | ForEach-Object {
+  "{0},{1}" -f [System.Windows.Forms.Cursor]::Position.X, [System.Windows.Forms.Cursor]::Position.Y
+  Start-Sleep -Milliseconds 250
+}
+```
+
+The numbers must follow the iPad. WinBoat's multi-monitor mode also affects
+input in some applications; if clicks land oddly, try **Span** instead of
+**MultiMon**.
+
 ### Latency
 
 The desktop prints an `input latency` line in the session summary: how much
@@ -467,11 +505,11 @@ Default paths:
 | Condition                | Path                                         |
 | ------------------------ | -------------------------------------------- |
 | `XDG_CONFIG_HOME` is set | `$XDG_CONFIG_HOME/absolutetouch/config.toml` |
-| Otherwise, `HOME` is set | `$HOME/.config/absolutetouch/config.toml`    |
+| Windows, `APPDATA` set   | `%APPDATA%\absolutetouch\config.toml`        |
+| `HOME`/`USERPROFILE` set | `$HOME/.config/absolutetouch/config.toml`    |
 
-`--config PATH` overrides the default. Platform-native locations (macOS
-Application Support, Windows `%APPDATA%`) arrive with those backends; until
-then use `--config` there.
+`--config PATH` overrides the default. macOS Application Support arrives with
+that backend (M6); until then use `--config` there.
 
 Example shape:
 
@@ -540,9 +578,11 @@ The target is both osu! stable and osu! lazer.
 - On Linux, `uinput` is the reference backend. lazer runs natively; stable runs
   through Wine, where tablet support depends on the Wine version. Validate
   before relying on it.
-- On Windows, the M5 backend uses a synthetic pen device with a `SendInput`
-  fallback. In osu! stable, disable **Raw Input** if the game ignores the
-  absolute device. Test both stable and lazer.
+- On Windows, the M5 backend injects absolute pointer movement with
+  `SendInput` and is beta. `device = "tablet"` is rejected until synthetic pen
+  support lands, so pressure and tilt are not available there yet. In osu!
+  stable, disable **Raw Input** if the game ignores the injected absolute
+  device. Test both stable and lazer.
 - On macOS, the M6 backend uses `CGEvent` and is beta. Grant Accessibility and
   Input Monitoring permission.
 

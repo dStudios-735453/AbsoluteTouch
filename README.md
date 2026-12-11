@@ -22,7 +22,8 @@ restarting the app. The Linux desktop path (M2) is the validated reference.
 | USB via `usbmuxd`         | Validated on the same hardware (M4)          |
 | Drawing area              | Configurable, aspect-locked (M4)             |
 | Localization              | English table with tests; translations ready |
-| Windows / macOS injection | Planned (M5/M6)                              |
+| Windows injection         | Beta `SendInput` pointer backend (M5)        |
+| macOS injection           | Planned (M6)                                 |
 
 ## Hardware note
 

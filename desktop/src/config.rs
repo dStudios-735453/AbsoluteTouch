@@ -3,6 +3,7 @@
 //! Precedence is CLI overrides, then `ABSOLUTETOUCH_*` environment variables,
 //! then the TOML file, then the defaults in [`Config::default`].
 
+use std::ffi::OsString;
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 
@@ -350,18 +351,47 @@ impl Config {
 }
 
 /// Return the default configuration file path.
+///
+/// The directory comes from `XDG_CONFIG_HOME` when set, then from `APPDATA` on
+/// Windows, then from `HOME` or `USERPROFILE` plus `.config`. The Windows
+/// variables matter because a normal Windows session sets neither `HOME` nor
+/// `XDG_CONFIG_HOME`, and without them the CLI could not persist a token.
 #[must_use]
 pub fn default_path() -> Option<PathBuf> {
-    if let Some(dir) = std::env::var_os("XDG_CONFIG_HOME") {
-        return Some(PathBuf::from(dir).join("absolutetouch").join("config.toml"));
-    }
-    let home = std::env::var_os("HOME")?;
-    Some(
-        PathBuf::from(home)
-            .join(".config")
-            .join("absolutetouch")
-            .join("config.toml"),
+    let root = config_root(
+        std::env::var_os("XDG_CONFIG_HOME"),
+        std::env::var_os("APPDATA"),
+        std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")),
+    )?;
+    Some(root.join("absolutetouch").join("config.toml"))
+}
+
+/// Pick the configuration root from the environment values that name it.
+#[cfg_attr(
+    not(target_os = "windows"),
+    expect(
+        clippy::needless_pass_by_value,
+        reason = "`appdata` is only consulted on Windows"
     )
+)]
+fn config_root(
+    xdg_config_home: Option<OsString>,
+    appdata: Option<OsString>,
+    home: Option<OsString>,
+) -> Option<PathBuf> {
+    if let Some(dir) = xdg_config_home {
+        return Some(PathBuf::from(dir));
+    }
+
+    #[cfg(target_os = "windows")]
+    if let Some(dir) = appdata {
+        return Some(PathBuf::from(dir));
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    let _ = appdata;
+
+    home.map(|dir| PathBuf::from(dir).join(".config"))
 }
 
 /// Generate a random pairing token.
@@ -461,9 +491,50 @@ fn parse<T: std::str::FromStr>(value: &str, name: &'static str) -> Result<T, Con
 
 #[cfg(test)]
 mod tests {
-    use super::{Config, Overrides, TransportMode, decode_hex16, encode_hex16, generate_token};
+    use super::{
+        Config, Overrides, TransportMode, config_root, decode_hex16, encode_hex16, generate_token,
+    };
     use crate::inject::DeviceMode;
     use crate::mapping::{AspectMode, Rect};
+    use std::ffi::OsString;
+    use std::path::PathBuf;
+
+    #[test]
+    fn config_root_prefers_xdg_then_home() {
+        let root = config_root(
+            Some(OsString::from("/tmp/xdg")),
+            None,
+            Some(OsString::from("/home/user")),
+        );
+        assert_eq!(root, Some(PathBuf::from("/tmp/xdg")));
+
+        let root = config_root(None, None, Some(OsString::from("/home/user")));
+        assert_eq!(root, Some(PathBuf::from("/home/user/.config")));
+
+        assert_eq!(config_root(None, None, None), None);
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn config_root_uses_appdata_on_windows() {
+        let root = config_root(
+            None,
+            Some(OsString::from(r"C:\Users\user\AppData\Roaming")),
+            Some(OsString::from(r"C:\Users\user")),
+        );
+        assert_eq!(root, Some(PathBuf::from(r"C:\Users\user\AppData\Roaming")));
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    #[test]
+    fn config_root_ignores_appdata_off_windows() {
+        let root = config_root(
+            None,
+            Some(OsString::from("/tmp/appdata")),
+            Some(OsString::from("/home/user")),
+        );
+        assert_eq!(root, Some(PathBuf::from("/home/user/.config")));
+    }
 
     #[test]
     fn default_ports_are_stable() {

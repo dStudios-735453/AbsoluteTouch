@@ -548,6 +548,24 @@ backend, transport, iPad model, and Pencil model to the result.
 A three-hour osu! session over USB on the reference iPad ran without a dropped
 session or a stuck contact (reported 2026-10-30).
 
+### Windows (M5, beta)
+
+- [ ] `doctor` reports the `SendInput` backend and the `usbmuxd` result.
+- [ ] `run --backend auto` moves the cursor and clicks at each corner of the
+      desktop.
+- [ ] On a multi-monitor desktop, the virtual-desktop corners are reachable and
+      the cursor does not stop at the primary monitor's edge.
+- [ ] A click lands at the new position, not at the previous one.
+- [ ] Drag, release, and the barrel right button behave, and `Ctrl+C` or the
+      watchdog leaves no button pressed.
+- [ ] A hovering sample moves the cursor without pressing.
+- [ ] `device = "tablet"` fails with the pen-mode message instead of silently
+      moving the cursor.
+- [ ] osu! stable and lazer both accept input; record whether **Raw Input** had
+      to be turned off.
+- [ ] A non-elevated run cannot inject into an elevated application, and the
+      error reports how many events `SendInput` accepted.
+
 ### Drawing area
 
 - [x] The drawing area page opens only from the home screen, not during a
@@ -615,7 +633,9 @@ session or a stuck contact (reported 2026-10-30).
   auto-lock returns after stopping, and a recorded trace replays identically.
   Selecting between two attached iPads is the remaining hardware check.
 - **Windows** and **macOS** are beta until their manual checklists pass on real
-  hardware. A green compile job is not support.
+  hardware. A green compile job is not support. The Windows `SendInput` pointer
+  backend exists and compiles under cross-check and CI; it has not been run on
+  Windows hardware yet.
 - **TestFlight** builds are beta by definition; they do not imply App Store
   readiness.
 - The reference device is an iPad Air (M4) with Apple Pencil (USB-C). Other

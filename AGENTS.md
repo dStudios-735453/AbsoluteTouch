@@ -205,7 +205,8 @@ and regenerate on macOS.
 - [x] M4: USB via `usbmuxd`, six-character pairing codes, reconnect on both
       ends (validated on iPad Air M4 with Apple Pencil USB-C; selecting between
       two attached iPads is still open in `docs/testing.md`)
-- [ ] M5: Windows backends (beta)
+- [ ] M5: Windows backends (beta) — the `SendInput` pointer backend landed;
+      synthetic pen mode and Windows hardware validation are still open
 - [ ] M6: macOS backend, TestFlight, releases
 
 Update this checklist when a milestone is actually complete and tested.

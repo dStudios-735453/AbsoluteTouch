@@ -2,7 +2,8 @@
 //!
 //! The session layer talks to [`Injector`] only, so transports and session
 //! logic stay testable without `/dev/uinput`, Windows, or macOS. Linux `uinput`
-//! is the reference backend (M2); Windows and macOS are M5 and M6.
+//! is the reference backend (M2), the Windows `SendInput` backend is M5, and
+//! macOS is M6.
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -13,6 +14,7 @@ use crate::mapping::MappedSample;
 pub mod linux;
 pub mod macos;
 pub mod mock;
+#[cfg(any(target_os = "windows", test))]
 pub mod windows;
 
 /// Kind of virtual device a backend registers.
@@ -88,9 +90,10 @@ pub trait Injector: std::fmt::Debug {
 ///
 /// Names are validated before `dry_run` is considered, so a typo is reported
 /// even when nothing would be injected. With `dry_run`, every valid name maps
-/// to the mock backend. `auto` selects the native backend: `uinput` on Linux.
-/// `device` only affects backends that register a kernel device; the mock
-/// backend records the samples unchanged.
+/// to the mock backend. `auto` selects the native backend: `uinput` on Linux
+/// and `SendInput` on Windows. `device` only affects backends that register a
+/// kernel device or present a tool; the mock backend records the samples
+/// unchanged.
 ///
 /// # Errors
 ///
@@ -118,9 +121,7 @@ pub fn backend(
         "mock" => Ok(Box::new(mock::MockInjector::default())),
         "auto" => native_backend(device),
         "uinput" | "linux" => uinput_backend(device),
-        "windows" => Err(InjectError::Unavailable(
-            "the Windows backend arrives in M5; use --dry-run on this platform".to_owned(),
-        )),
+        "windows" => windows_backend(device),
         "macos" => Err(InjectError::Unavailable(
             "the macOS backend arrives in M6; use --dry-run on this platform".to_owned(),
         )),
@@ -135,7 +136,12 @@ fn native_backend(device: DeviceMode) -> Result<Box<dyn Injector>, InjectError> 
     linux::UinputInjector::new(device).map(|injector| Box::new(injector) as Box<dyn Injector>)
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(target_os = "windows")]
+fn native_backend(device: DeviceMode) -> Result<Box<dyn Injector>, InjectError> {
+    windows_backend(device)
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "windows")))]
 fn native_backend(_device: DeviceMode) -> Result<Box<dyn Injector>, InjectError> {
     Err(InjectError::Unavailable(
         "no injection backend for this platform in this build; use --dry-run".to_owned(),
@@ -151,6 +157,18 @@ fn uinput_backend(device: DeviceMode) -> Result<Box<dyn Injector>, InjectError> 
 fn uinput_backend(_device: DeviceMode) -> Result<Box<dyn Injector>, InjectError> {
     Err(InjectError::Unavailable(
         "the uinput backend is only available on Linux".to_owned(),
+    ))
+}
+
+#[cfg(target_os = "windows")]
+fn windows_backend(device: DeviceMode) -> Result<Box<dyn Injector>, InjectError> {
+    windows::WindowsInjector::new(device).map(|injector| Box::new(injector) as Box<dyn Injector>)
+}
+
+#[cfg(not(target_os = "windows"))]
+fn windows_backend(_device: DeviceMode) -> Result<Box<dyn Injector>, InjectError> {
+    Err(InjectError::Unavailable(
+        "the Windows backend is only available on Windows".to_owned(),
     ))
 }
 
@@ -178,6 +196,31 @@ mod tests {
         ));
         assert!(matches!(
             backend("", true, DeviceMode::Pointer),
+            Err(InjectError::Unavailable(_))
+        ));
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn the_windows_backend_is_native_on_windows() {
+        assert!(backend("windows", false, DeviceMode::Pointer).is_ok());
+        assert!(backend("auto", false, DeviceMode::Pointer).is_ok());
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn windows_pen_mode_is_reported_instead_of_falling_back() {
+        assert!(matches!(
+            backend("windows", false, DeviceMode::Tablet),
+            Err(InjectError::Unavailable(_))
+        ));
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    #[test]
+    fn the_windows_backend_is_unavailable_elsewhere() {
+        assert!(matches!(
+            backend("windows", false, DeviceMode::Pointer),
             Err(InjectError::Unavailable(_))
         ));
     }

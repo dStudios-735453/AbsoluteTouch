@@ -17,6 +17,7 @@ context, the decision, and the consequences.
 | [0010](0010-pairing-codes-and-usb-framing.md) | Six-character pairing codes, rate limited; USB stream framing    |
 | [0011](0011-ipad-active-area.md)              | iPad drawing area in canvas fractions, with an aspect lock       |
 | [0012](0012-swift-string-tables.md)           | Strings in Swift tables so both builds and Linux tests see them  |
+| [0013](0013-windows-sendinput-backend.md)     | Windows injects absolute pointer events through `SendInput`      |
 
 Decisions are changed by adding a new ADR that supersedes the old one, not by
 rewriting history.

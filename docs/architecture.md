@@ -61,21 +61,21 @@ See [ADR 0002](decisions/0002-wifi-and-usb-transports.md).
 
 The desktop is a single Rust crate with a library and a thin binary.
 
-| Module               | Responsibility                                   | Status                            |
-| -------------------- | ------------------------------------------------ | --------------------------------- |
-| `protocol`           | 40-byte encode/decode, flags, errors             | M0                                |
-| `config`             | Defaults, TOML, environment, and CLI precedence  | M1                                |
-| `cli`                | Argument parsing and command dispatch            | M1                                |
-| `doctor`             | Environment and permission report                | M0                                |
-| `pairing`            | Six-character code → 16-byte token               | M4                                |
-| `transport::udp`     | Wi-Fi UDP receive path and bounded queue         | M1                                |
-| `transport::usbmux`  | USB path through `usbmuxd`                       | M4                                |
-| `transport::framing` | Fixed 40-byte frames over a byte stream          | M4                                |
-| `transport::trace`   | Record and replay packet traces                  | M1                                |
-| `session`            | Handshake, sequence window, heartbeats, watchdog | M1                                |
-| `mapping`            | Normalized device → target rectangle             | M1                                |
-| `inject`             | Injector trait, mock recorder, platform backends | M1 mock, M2 uinput; M5/M6 planned |
-| `stats`              | Counters for drops, latency, errors              | M1                                |
+| Module               | Responsibility                                   | Status                                     |
+| -------------------- | ------------------------------------------------ | ------------------------------------------ |
+| `protocol`           | 40-byte encode/decode, flags, errors             | M0                                         |
+| `config`             | Defaults, TOML, environment, and CLI precedence  | M1                                         |
+| `cli`                | Argument parsing and command dispatch            | M1                                         |
+| `doctor`             | Environment and permission report                | M0                                         |
+| `pairing`            | Six-character code → 16-byte token               | M4                                         |
+| `transport::udp`     | Wi-Fi UDP receive path and bounded queue         | M1                                         |
+| `transport::usbmux`  | USB path through `usbmuxd`                       | M4                                         |
+| `transport::framing` | Fixed 40-byte frames over a byte stream          | M4                                         |
+| `transport::trace`   | Record and replay packet traces                  | M1                                         |
+| `session`            | Handshake, sequence window, heartbeats, watchdog | M1                                         |
+| `mapping`            | Normalized device → target rectangle             | M1                                         |
+| `inject`             | Injector trait, mock recorder, platform backends | M1 mock, M2 uinput, M5 Windows; M6 planned |
+| `stats`              | Counters for drops, latency, errors              | M1                                         |
 
 ### Session pipeline
 
@@ -184,8 +184,10 @@ trait Injector {
   pressure, and tilt without moving the cursor. See
   [ADR 0006](decisions/0006-linux-uinput-tablet.md) and
   [ADR 0008](decisions/0008-linux-pointer-device.md).
-- Windows uses a synthetic pen device where possible and `SendInput` as a
-  fallback (M5, beta).
+- Windows injects absolute pointer movement and buttons with `SendInput` over
+  the virtual desktop (M5, beta). Games see ordinary mouse input; synthetic pen
+  mode with pressure and tilt is not implemented yet. See
+  [ADR 0013](decisions/0013-windows-sendinput-backend.md).
 - macOS uses `CGEvent` mouse events (M6, beta). It requires Accessibility
   permission and cannot provide full tablet semantics.
 
