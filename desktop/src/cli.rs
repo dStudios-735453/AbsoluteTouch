@@ -265,8 +265,7 @@ fn token(args: &TokenArgs, config_path: Option<&Path>) -> Result<(), Error> {
         None => {
             eprintln!(
                 "no pairing code configured{}; run `absolutetouch token --reset`",
-                path.map(|path| format!(" in {}", path.display()))
-                    .unwrap_or_default()
+                path.map_or_default(|path| format!(" in {}", path.display()))
             );
         }
     }
