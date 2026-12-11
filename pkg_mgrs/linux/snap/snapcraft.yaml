@@ -1,0 +1,45 @@
+name: absolutetouch
+title: AbsoluteTouch
+base: core24
+version: "0.0.1"
+summary: Stream iPad and Apple Pencil input to a Linux desktop
+description: |
+  AbsoluteTouch receives Apple Pencil and finger input from an iPad over Wi-Fi
+  UDP or USB through usbmuxd, then injects it as an absolute pointer or tablet
+  on the desktop. The iPad is the input device; the snap is the receiver.
+
+  USB sessions need the host usbmuxd daemon, and injection needs a writable
+  /dev/uinput. These are host devices, so this snap uses classic confinement
+  rather than the strict interfaces.
+grade: stable
+confinement: classic
+license: MIT
+contact: https://github.com/dStudios-735453/AbsoluteTouch/issues
+issues: https://github.com/dStudios-735453/AbsoluteTouch/issues
+source-code: https://github.com/dStudios-735453/AbsoluteTouch
+website: https://github.com/dStudios-735453/AbsoluteTouch
+architectures:
+  - amd64
+  - arm64
+
+apps:
+  absolutetouch:
+    command: bin/absolutetouch
+    plugs:
+      - network
+      - network-bind
+
+parts:
+  absolutetouch:
+    plugin: rust
+    source: https://github.com/dStudios-735453/AbsoluteTouch.git
+    source-type: git
+    source-commit: 50a5f5fe17a80d9311d75e2260a0fe9ca5ea2e88
+    rust-path:
+      - desktop
+    rust-channel: stable
+    override-build: |
+      craftctl default
+      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/share/licenses/absolutetouch/LICENSE"
+      install -Dm644 desktop/absolutetouch.example.toml \
+        "$CRAFT_PART_INSTALL/share/doc/absolutetouch/absolutetouch.example.toml"

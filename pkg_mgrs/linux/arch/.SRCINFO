@@ -1,0 +1,20 @@
+pkgbase = absolutetouch
+	pkgdesc = Stream iPad and Apple Pencil input to a Linux desktop
+	pkgver = 0.0.1
+	pkgrel = 1
+	url = https://github.com/dStudios-735453/AbsoluteTouch
+	arch = x86_64
+	arch = aarch64
+	license = MIT
+	makedepends = rust
+	depends = glibc
+	depends = gcc-libs
+	optdepends = usbmuxd: USB transport through usbmuxd
+	source = absolutetouch-0.0.1.tar.gz::https://github.com/dStudios-735453/AbsoluteTouch/archive/50a5f5fe17a80d9311d75e2260a0fe9ca5ea2e88.tar.gz
+	source = 70-absolutetouch.rules
+	source = uinput.conf
+	sha256sums = 2faa9ab30b702f8c616f49ffda7809319d22aed51135be97c3b16b4b80ecff2e
+	sha256sums = 18311a76e6670a1c86496a626e4fe6c75a009cffd7575efb3ee4ef924d3081a5
+	sha256sums = a771c9695d7283f7771adc00b680bd27391e6ac00e9fd026f4796067ee9a87eb
+
+pkgname = absolutetouch

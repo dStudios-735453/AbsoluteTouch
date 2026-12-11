@@ -1,0 +1,47 @@
+# Maintainer: AbsoluteTouch maintainers <maintainers@example.com>
+#
+# The upstream project has no release tag yet, so this package pins the public
+# main commit. When v${pkgver} is tagged, replace _commit with the tag, refresh
+# sha256sums, and drop the commit pin from the source name.
+pkgname=absolutetouch
+pkgver=0.0.1
+pkgrel=1
+_commit=50a5f5fe17a80d9311d75e2260a0fe9ca5ea2e88
+pkgdesc='Stream iPad and Apple Pencil input to a Linux desktop'
+arch=('x86_64' 'aarch64')
+url='https://github.com/dStudios-735453/AbsoluteTouch'
+license=('MIT')
+depends=('glibc' 'gcc-libs')
+makedepends=('rust')
+optdepends=('usbmuxd: USB transport through usbmuxd')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/dStudios-735453/AbsoluteTouch/archive/$_commit.tar.gz"
+        '70-absolutetouch.rules'
+        'uinput.conf')
+sha256sums=('2faa9ab30b702f8c616f49ffda7809319d22aed51135be97c3b16b4b80ecff2e'
+            '18311a76e6670a1c86496a626e4fe6c75a009cffd7575efb3ee4ef924d3081a5'
+            'a771c9695d7283f7771adc00b680bd27391e6ac00e9fd026f4796067ee9a87eb')
+
+build() {
+  cd "AbsoluteTouch-$_commit"
+  export CARGO_TARGET_DIR="$srcdir/target"
+  cargo build --release --locked --manifest-path desktop/Cargo.toml
+}
+
+check() {
+  cd "AbsoluteTouch-$_commit"
+  export CARGO_TARGET_DIR="$srcdir/target"
+  cargo test --release --locked --manifest-path desktop/Cargo.toml
+}
+
+package() {
+  cd "AbsoluteTouch-$_commit"
+
+  install -Dm755 "$srcdir/target/release/absolutetouch" "$pkgdir/usr/bin/absolutetouch"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 desktop/absolutetouch.example.toml \
+    "$pkgdir/usr/share/doc/$pkgname/absolutetouch.example.toml"
+  install -Dm644 "$srcdir/70-absolutetouch.rules" \
+    "$pkgdir/usr/lib/udev/rules.d/70-absolutetouch.rules"
+  install -Dm644 "$srcdir/uinput.conf" \
+    "$pkgdir/usr/lib/modules-load.d/absolutetouch.conf"
+}

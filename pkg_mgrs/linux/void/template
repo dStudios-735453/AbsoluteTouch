@@ -1,0 +1,26 @@
+# Template file for 'absolutetouch'
+pkgname=absolutetouch
+version=0.0.1
+revision=1
+# No upstream release tag exists yet, so pin the public main commit.
+# Replace with the v${version} tag and refresh the checksum on release.
+_commit=50a5f5fe17a80d9311d75e2260a0fe9ca5ea2e88
+build_style=cargo
+make_build_args="--manifest-path desktop/Cargo.toml"
+make_check_args="--manifest-path desktop/Cargo.toml"
+make_install_args="--path desktop"
+depends="usbmuxd"
+short_desc="Stream iPad and Apple Pencil input to a Linux desktop"
+maintainer="AbsoluteTouch maintainers <maintainers@example.com>"
+license="MIT"
+homepage="https://github.com/dStudios-735453/AbsoluteTouch"
+distfiles="https://github.com/dStudios-735453/AbsoluteTouch/archive/${_commit}.tar.gz"
+checksum=2faa9ab30b702f8c616f49ffda7809319d22aed51135be97c3b16b4b80ecff2e
+wrksrc="AbsoluteTouch-${_commit}"
+
+post_install() {
+	vlicense LICENSE
+	vinstall "${FILESDIR}/70-absolutetouch.rules" 644 usr/lib/udev/rules.d
+	vinstall "${FILESDIR}/uinput.conf" 644 usr/lib/modules-load.d
+	vinstall desktop/absolutetouch.example.toml 644 usr/share/doc/absolutetouch
+}

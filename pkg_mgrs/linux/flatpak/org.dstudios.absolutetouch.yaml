@@ -1,0 +1,40 @@
+app-id: org.dstudios.absolutetouch
+runtime: org.freedesktop.Platform
+runtime-version: "25.08"
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: absolutetouch
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/absolutetouch/cargo
+finish-args:
+  # Wi-Fi transport.
+  - --share=network
+  # /dev/uinput for the absolute pointer and tablet backends.
+  - --device=all
+  # Pairing code and session defaults.
+  - --filesystem=xdg-config/absolutetouch:create
+  # USB transport: connect to the host usbmuxd socket.
+  - --filesystem=/run/usbmuxd
+modules:
+  - name: absolutetouch
+    buildsystem: simple
+    # flatpak-builder sandboxes builds without network. This lets cargo fetch
+    # the crates it needs. A Flathub submission should instead generate
+    # cargo-sources.json with flatpak-cargo-generator.py and build --offline.
+    build-options:
+      build-args:
+        - --share=network
+    build-commands:
+      # The rust-stable SDK extension ships Rust 1.98 while the crate declares
+      # 1.99. Drop --ignore-rust-version once the extension catches up.
+      - cargo build --release --locked --ignore-rust-version --manifest-path desktop/Cargo.toml
+      - install -Dm755 desktop/target/release/absolutetouch /app/bin/absolutetouch
+      - install -Dm644 LICENSE /app/share/licenses/org.dstudios.absolutetouch/LICENSE
+      - install -Dm644 desktop/absolutetouch.example.toml /app/share/doc/org.dstudios.absolutetouch/absolutetouch.example.toml
+    sources:
+      - type: git
+        url: https://github.com/dStudios-735453/AbsoluteTouch.git
+        commit: 50a5f5fe17a80d9311d75e2260a0fe9ca5ea2e88

@@ -1,0 +1,3 @@
+# Grant the active desktop session access to the uinput device.
+# Loaded by udev from /usr/lib/udev/rules.d; no reboot is needed.
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
